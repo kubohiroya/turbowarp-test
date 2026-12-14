@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-test",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Test hats and assertion blocks for regression tests written inside TurboWarp Plus Editor projects.",
   "author": {
     "name": "Hiroya Kubo",

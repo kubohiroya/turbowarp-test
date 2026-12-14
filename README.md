@@ -179,7 +179,7 @@ pnpm run lint
 Tests execute the generated bundle, so build before running tests from a clean checkout.
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-test@0.1.0
+pnpm add --save-exact @kubohiroya/turbowarp-test@0.1.1
 ```
 
 The build produces one self-contained `dist/turbowarp-test.js` and `dist/extension-manifest.json`.
