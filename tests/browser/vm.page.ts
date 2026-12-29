@@ -32,6 +32,35 @@ const listMenu = (parent: string, name: string): Block => ({
 });
 const variable = (name: string) => [3, [12, name, `${name}Id`], [10, '']];
 
+/** A reporter block for an input, or a value typed into the slot. */
+type Operand = Block | unknown[];
+const sum = (left: number, right: number): Block =>
+  ({opcode: 'operator_add', inputs: {NUM1: number(left), NUM2: number(right)}});
+const join = (left: string, right: string): Block =>
+  ({opcode: 'operator_join', inputs: {STRING1: text(left), STRING2: text(right)}});
+const equal = (left: string, right: string): Block =>
+  ({opcode: 'operator_equals', inputs: {OPERAND1: text(left), OPERAND2: text(right)}});
+const strictCaseIds: Array<[string, boolean]> = [];
+const strictCases = (cases: Array<[string, Operand, Operand, boolean]>): Record<string, Block> => {
+  strictCaseIds.splice(0);
+  return Object.assign({}, ...cases.map(([id, actual, expected, passes], index) => {
+    strictCaseIds.push([id, passes]);
+    const reporters: Record<string, Block> = {};
+    const input = (name: string, operand: Operand): unknown => {
+      if (Array.isArray(operand)) return operand;
+      reporters[id + name] = child(id, operand);
+      return [3, id + name, [10, '']];
+    };
+    return {
+      ...script(1200 + index * 200,
+        [`${id}Test`, {opcode: 'kubohiroyatest_whentest', inputs: {NAME: text(id)}}],
+        [id, {opcode: 'kubohiroyatest_assert_strict_equals',
+          inputs: {ACTUAL: input('ACTUAL', actual), EXPECTED: input('EXPECTED', expected)}}]),
+      ...reporters
+    };
+  }));
+};
+
 const project = () => ({
   meta: {semver: '3.0.0', vm: '0.2.0', agent: ''},
   extensions: ['kubohiroyatest'],
@@ -73,6 +102,20 @@ const project = () => ({
           ['listFail', {opcode: 'kubohiroyatest_assert_list_equals', inputs: {ACTUAL: [1, 'listFailA'], EXPECTED: [1, 'listFailB']}}]),
         listFailA: listMenu('listFail', 'scenes'),
         listFailB: listMenu('listFail', 'other'),
+        // One hat per case, since a failure stops its script. The id names the expected result.
+        ...strictCases([
+          ['numberLiteral', sum(1, 2), text('3'), true],
+          ['literalFirst', text('3'), sum(1, 2), true],
+          ['textLiteral', join('1', '2'), text('12'), true],
+          ['booleanLiteral', equal('a', 'a'), text('true'), true],
+          ['bothLiterals', text('3'), text('3'), true],
+          ['computedTypes', sum(5, 7), join('1', '2'), false],
+          ['computedNumbers', sum(1, 2), sum(2, 1), true],
+          ['otherSpelling', sum(1, 0), text('1.0'), false],
+          ['literalCase', join('A', 'B'), text('ab'), false],
+          ['blankLiteral', sum(0, 0), text(''), false],
+          ['wrongNumber', sum(1, 2), text('4'), false]
+        ]),
         ...script(800,
           ['goReceived', {opcode: 'event_whenbroadcastreceived', fields: {BROADCAST_OPTION: ['go', 'goId']}}],
           ['loop', {opcode: 'control_forever', inputs: {SUBSTACK: [2, 'increment']}}]),
@@ -115,6 +158,7 @@ const project = () => ({
   const value = (name: string) => sprite.lookupVariableByNameAndType(name, '').value;
   (globalThis as any).harness = {
     records: () => records.map(record => ({...record})),
+    strictCases: () => strictCaseIds,
     clear: () => records.splice(0),
     greenFlag: () => vm.greenFlag(),
     run: (topBlockId: string) => vm.runtime.toggleScript(topBlockId, {target: sprite}),

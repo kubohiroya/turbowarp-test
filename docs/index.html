@@ -62,7 +62,8 @@
   <section id="block-assert_strict_equals">
     <h2>=== で等しいことを確かめる</h2>
     <p class="block">[ACTUAL] が [EXPECTED] と === で等しいことを確かめる</p>
-    <p>opcode は <code>assert_strict_equals</code> です。型も値もそのまま比べます。文字の <code>"1"</code> と数の <code>1</code>、<code>"ABC"</code> と <code>"abc"</code> は等しくありません。</p>
+    <p>opcode は <code>assert_strict_equals</code> です。値をそのまま比べます。<code>"ABC"</code> と <code>"abc"</code> は等しくありません。両方の欄にブロックを入れたときは、型も区別します。文字の <code>"1"</code> と数の <code>1</code> は等しくありません。</p>
+    <p>欄に直接入力した値には型がないので、見えているとおりの文字で比べます。<code>3</code> と入力すれば、数の <code>3</code> を返すブロックと等しくなります。<code>1.0</code> と入力すると、数の <code>1</code> とは等しくなりません。</p>
   </section>
   <section id="block-assert_equals">
     <h2>Scratch の = で等しいことを確かめる</h2>
