@@ -61,7 +61,7 @@
       "opcode": "assert_list_equals",
       "blockType": "COMMAND",
       "text": "check list [ACTUAL] equals list [EXPECTED]",
-      "description": "Passes when the two lists have the same length and every item is identical (===) to the item in the same place. A failure stops this script.",
+      "description": "Passes when the two lists have the same length and every item shows exactly the same text as the item in the same place. Upper and lower case differ; the number 3 and the text \"3\" do not, because a list shows them the same way. A failure stops this script.",
       "arguments": {
         "ACTUAL": {"type": "STRING", "menu": "lists"},
         "EXPECTED": {"type": "STRING", "menu": "lists"}

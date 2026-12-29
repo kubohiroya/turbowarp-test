@@ -32,11 +32,15 @@ describe('checks', () => {
     expect(closeTo(Number.NaN, 0, 1)).toBe(false);
   });
 
-  it('compares lists item by item with ===', () => {
-    expect(listsEqual(['a', 1], ['a', 1])).toBe(true);
-    expect(listsEqual(['1'], [1])).toBe(false);
-    expect(listsEqual(['a'], ['a', 'b'])).toBe(false);
-    expect(listsEqual([], [])).toBe(true);
+  it('compares lists item by item, by the text they show', () => {
+    expect(listsEqual(cast, ['a', 1], ['a', 1])).toBe(true);
+    expect(listsEqual(cast, ['1', 'true'], [1, true])).toBe(true);
+    expect(listsEqual(cast, ['a'], ['A'])).toBe(false);
+    expect(listsEqual(cast, ['1.0'], ['1'])).toBe(false);
+    expect(listsEqual(cast, [''], [0])).toBe(false);
+    expect(listsEqual(cast, ['a', 'b'], ['b', 'a'])).toBe(false);
+    expect(listsEqual(cast, ['a'], ['a', 'b'])).toBe(false);
+    expect(listsEqual(cast, [], [])).toBe(true);
   });
 
   it.each([

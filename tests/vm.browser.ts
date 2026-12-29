@@ -72,6 +72,22 @@ for (const compiler of [false, true]) {
     assert.deepEqual(errors, []);
   });
 
+  test(`lists are compared by the text of their items, whatever a script stored (${mode})`, async () => {
+    const {page, errors} = await open(compiler);
+    for (const id of ['listTypesTest', 'listCaseTest']) {
+      await h(page, `h.run('${id}')`);
+      await h(page, 'h.step(3)');
+    }
+    const records = await h(page, 'h.records()');
+    assert.deepEqual(summary(records), [
+      ['listTypes', 'list-equals', true],
+      ['listCase', 'list-equals', false]
+    ], JSON.stringify(records));
+    assert.equal(records[0].actual[0], 3, 'the sum is in the list as a number');
+    assert.deepEqual(records[0].expected, ['3', '3']);
+    assert.deepEqual(errors, []);
+  });
+
   test(`a failing check reports its values and stops the script (${mode})`, async () => {
     const {page, errors} = await open(compiler);
     await h(page, 'h.run("failTest")');

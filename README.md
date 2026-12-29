@@ -117,7 +117,7 @@ Passes when the two values, read as numbers, differ by at most the tolerance. Us
 
 ### `check list [ACTUAL] equals list [EXPECTED]`
 
-Passes when the two lists have the same length and every item is identical (===) to the item in the same place. A failure stops this script.
+Passes when the two lists have the same length and every item shows exactly the same text as the item in the same place. Upper and lower case differ; the number 3 and the text "3" do not, because a list shows them the same way. A failure stops this script.
 
 | Property | Value |
 |---|---|

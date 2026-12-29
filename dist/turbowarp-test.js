@@ -102,7 +102,7 @@ var block_definitions_default = {
 			"opcode": "assert_list_equals",
 			"blockType": "COMMAND",
 			"text": "check list [ACTUAL] equals list [EXPECTED]",
-			"description": "Passes when the two lists have the same length and every item is identical (===) to the item in the same place. A failure stops this script.",
+			"description": "Passes when the two lists have the same length and every item shows exactly the same text as the item in the same place. Upper and lower case differ; the number 3 and the text \"3\" do not, because a list shows them the same way. A failure stops this script.",
 			"arguments": {
 				"ACTUAL": {
 					"type": "STRING",
@@ -174,9 +174,12 @@ function scratchEqual(cast, actual, expected) {
 function closeTo(actual, expected, tolerance) {
 	return Math.abs(actual - expected) <= Math.abs(tolerance);
 }
-/** Same length, and every item === the item in the same place. */
-function listsEqual(actual, expected) {
-	return actual.length === expected.length && actual.every((item, index) => item === expected[index]);
+/**
+* Same length, and every item shows the same text as the item in the same place. Whether a list holds "3" or 3
+* depends on how the item got there and on the compiler, and the list looks the same either way.
+*/
+function listsEqual(cast, actual, expected) {
+	return actual.length === expected.length && actual.every((item, index) => sameText(cast, item, expected[index]));
 }
 /** A frame count from a block input: a whole number, at least 0. */
 function frameCount(cast, value) {
@@ -297,7 +300,7 @@ var TestExtension = class {
 			this.check(util, "list-equals", false, { message: `No list named: ${missing.join(", ")}` });
 			return;
 		}
-		this.check(util, "list-equals", listsEqual(actual.value, expected.value), {
+		this.check(util, "list-equals", listsEqual(Scratch.Cast, actual.value, expected.value), {
 			actual: [...actual.value],
 			expected: [...expected.value]
 		});

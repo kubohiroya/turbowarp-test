@@ -83,7 +83,7 @@
   <section id="block-assert_list_equals">
     <h2>リストが等しいことを確かめる</h2>
     <p class="block">リスト [ACTUAL] がリスト [EXPECTED] と等しいことを確かめる</p>
-    <p>opcode は <code>assert_list_equals</code> です。長さが同じで、同じ位置の項目がすべて <code>===</code> で等しければ通ります。リストが見つからなければ失敗します。</p>
+    <p>opcode は <code>assert_list_equals</code> です。長さが同じで、同じ位置の項目がすべて、見えている文字どおりに等しければ通ります。<code>"ABC"</code> と <code>"abc"</code>、<code>"1.0"</code> と <code>"1"</code> は等しくありません。文字の <code>"3"</code> と数の <code>3</code> は、リストの中では同じに見えるので、等しいとみなします。リストが見つからなければ失敗します。</p>
   </section>
   <section id="block-assert_eventually">
     <h2>フレーム以内に真になることを確かめる</h2>
