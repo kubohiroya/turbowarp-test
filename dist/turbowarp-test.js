@@ -43,7 +43,7 @@ var block_definitions_default = {
 			"opcode": "assert_strict_equals",
 			"blockType": "COMMAND",
 			"text": "check [ACTUAL] === [EXPECTED]",
-			"description": "Passes when the two values are identical, type included, as JavaScript's === compares them: the text \"1\" does not equal the number 1, and \"ABC\" does not equal \"abc\". A failure stops this script.",
+			"description": "Passes when the two values are identical, as JavaScript's === compares them: \"ABC\" does not equal \"abc\". Between two blocks the type counts too: the text \"1\" does not equal the number 1. A value typed into a slot has no type of its own and is compared as the text it shows: 3 equals the number 3, and 1.0 does not equal the number 1. A failure stops this script.",
 			"arguments": {
 				"ACTUAL": {
 					"type": "STRING",
@@ -159,6 +159,13 @@ var block_definitions_default = {
 function strictlyEqual(actual, expected) {
 	return actual === expected;
 }
+/**
+* === when a value typed into a slot is involved. Such a value has no type the author could choose: the interpreter
+* passes "3" and a compiled script passes 3. So it is compared as the text it shows, without Scratch's looser rules.
+*/
+function sameText(cast, actual, expected) {
+	return cast.toString(actual) === cast.toString(expected);
+}
 /** Scratch's = operator: case-insensitive, and numeric when both sides read as numbers. */
 function scratchEqual(cast, actual, expected) {
 	return cast.compare(actual, expected) === 0;
@@ -195,6 +202,13 @@ var argumentTypes = {
 	NUMBER: "NUMBER",
 	BOOLEAN: "BOOLEAN"
 };
+/** Whether the running block's slot holds a value typed into it, not a reporter block. */
+function isTyped(util, input) {
+	const blocks = util.thread.blockContainer;
+	const id = util.thread.peekStack();
+	const filling = id === void 0 ? void 0 : blocks?.getBlock(id)?.inputs[input]?.block;
+	return Boolean(filling && blocks?.getBlock(filling)?.shadow);
+}
 var TestExtension = class {
 	constructor(runtime) {
 		this.runtime = runtime;
@@ -245,7 +259,8 @@ var TestExtension = class {
 		return true;
 	}
 	assert_strict_equals(args, util) {
-		this.check(util, "strict-equals", strictlyEqual(args.ACTUAL, args.EXPECTED), {
+		const passed = isTyped(util, "ACTUAL") || isTyped(util, "EXPECTED") ? sameText(Scratch.Cast, args.ACTUAL, args.EXPECTED) : strictlyEqual(args.ACTUAL, args.EXPECTED);
+		this.check(util, "strict-equals", passed, {
 			actual: args.ACTUAL,
 			expected: args.EXPECTED
 		});

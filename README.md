@@ -73,7 +73,7 @@ Runs before every test, after the runner has restored the project. Use at most o
 
 ### `check [ACTUAL] === [EXPECTED]`
 
-Passes when the two values are identical, type included, as JavaScript's === compares them: the text "1" does not equal the number 1, and "ABC" does not equal "abc". A failure stops this script.
+Passes when the two values are identical, as JavaScript's === compares them: "ABC" does not equal "abc". Between two blocks the type counts too: the text "1" does not equal the number 1. A value typed into a slot has no type of its own and is compared as the text it shows: 3 equals the number 3, and 1.0 does not equal the number 1. A failure stops this script.
 
 | Property | Value |
 |---|---|

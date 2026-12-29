@@ -59,6 +59,19 @@ for (const compiler of [false, true]) {
     assert.deepEqual(errors, []);
   });
 
+  test(`=== reads a typed value as the text it shows, and keeps types between blocks (${mode})`, async () => {
+    const {page, errors} = await open(compiler);
+    const cases: Array<[string, boolean]> = await h(page, 'h.strictCases()');
+    assert.equal(cases.length, 11);
+    for (const [id] of cases) {
+      await h(page, `h.run(${JSON.stringify(`${id}Test`)})`);
+      await h(page, 'h.step(2)');
+    }
+    const records = await h(page, 'h.records()');
+    assert.deepEqual(records.map((record: any) => [record.blockId, record.passed]), cases);
+    assert.deepEqual(errors, []);
+  });
+
   test(`a failing check reports its values and stops the script (${mode})`, async () => {
     const {page, errors} = await open(compiler);
     await h(page, 'h.run("failTest")');

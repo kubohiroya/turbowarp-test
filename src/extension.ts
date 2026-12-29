@@ -1,6 +1,6 @@
 import {extensionConfig} from './config.js';
 import definitions from './block-definitions.json';
-import {closeTo, frameCount, listsEqual, scratchEqual, strictlyEqual} from './checks.js';
+import {closeTo, frameCount, listsEqual, sameText, scratchEqual, strictlyEqual} from './checks.js';
 import {ASSERTION_EVENT} from './protocol.js';
 import type {AssertionKind, AssertionRecord} from './protocol.js';
 
@@ -9,6 +9,10 @@ export interface TestRuntime {
   emit(event: string, record: AssertionRecord): void;
   getEditingTarget(): VariableOwner | null | undefined;
   getTargetForStage(): VariableOwner | null | undefined;
+}
+
+interface BlockContainer {
+  getBlock(id: string): {inputs: Record<string, {block: string | null}>; shadow: boolean} | null | undefined;
 }
 
 interface VariableOwner {
@@ -20,7 +24,7 @@ export interface BlockUtil {
     id: string;
     lookupVariableByNameAndType(name: string, type: 'list'): {value: unknown[]} | null | undefined;
   };
-  thread: {topBlock: string; peekStack(): string | undefined; isCompiled?: boolean};
+  thread: {topBlock: string; peekStack(): string | undefined; isCompiled?: boolean; blockContainer?: BlockContainer};
   stackFrame: Record<string, unknown>;
   yieldTick(): void;
   stopThisScript(): void;
@@ -30,6 +34,14 @@ type Args = Record<string, unknown>;
 
 const blockTypes = {HAT: 'HAT', COMMAND: 'COMMAND'} as const;
 const argumentTypes = {STRING: 'STRING', NUMBER: 'NUMBER', BOOLEAN: 'BOOLEAN'} as const;
+
+/** Whether the running block's slot holds a value typed into it, not a reporter block. */
+function isTyped(util: BlockUtil, input: string): boolean {
+  const blocks = util.thread.blockContainer;
+  const id = util.thread.peekStack();
+  const filling = id === undefined ? undefined : blocks?.getBlock(id)?.inputs[input]?.block;
+  return Boolean(filling && blocks?.getBlock(filling)?.shadow);
+}
 
 export class TestExtension implements TurboWarpExtension {
   private frame = 0;
@@ -92,7 +104,11 @@ export class TestExtension implements TurboWarpExtension {
   }
 
   public assert_strict_equals(args: Args, util: BlockUtil): void {
-    this.check(util, 'strict-equals', strictlyEqual(args.ACTUAL, args.EXPECTED), {
+    const typed = isTyped(util, 'ACTUAL') || isTyped(util, 'EXPECTED');
+    const passed = typed
+      ? sameText(Scratch.Cast, args.ACTUAL, args.EXPECTED)
+      : strictlyEqual(args.ACTUAL, args.EXPECTED);
+    this.check(util, 'strict-equals', passed, {
       actual: args.ACTUAL,
       expected: args.EXPECTED
     });

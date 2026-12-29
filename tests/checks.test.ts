@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {closeTo, frameCount, listsEqual, scratchEqual, strictlyEqual} from '../src/checks.js';
+import {closeTo, frameCount, listsEqual, sameText, scratchEqual, strictlyEqual} from '../src/checks.js';
 import {cast} from './helpers.js';
 
 describe('checks', () => {
@@ -8,6 +8,14 @@ describe('checks', () => {
     expect(strictlyEqual('1', 1)).toBe(false);
     expect(strictlyEqual('1', '1.0')).toBe(false);
     expect(strictlyEqual('ABC', 'abc')).toBe(false);
+  });
+
+  it('compares a typed value as the text it shows', () => {
+    expect(sameText(cast, 3, '3')).toBe(true);
+    expect(sameText(cast, true, 'true')).toBe(true);
+    expect(sameText(cast, 1, '1.0')).toBe(false);
+    expect(sameText(cast, 'ABC', 'abc')).toBe(false);
+    expect(sameText(cast, 0, '')).toBe(false);
   });
 
   it("equals follows Scratch's =", () => {
