@@ -142,7 +142,7 @@ export class TestExtension implements TurboWarpExtension {
       this.check(util, 'list-equals', false, {message: `No list named: ${missing.join(', ')}`});
       return;
     }
-    this.check(util, 'list-equals', listsEqual(actual.value, expected.value), {
+    this.check(util, 'list-equals', listsEqual(Scratch.Cast, actual.value, expected.value), {
       actual: [...actual.value],
       expected: [...expected.value]
     });

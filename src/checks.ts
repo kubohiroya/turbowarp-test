@@ -30,9 +30,12 @@ export function closeTo(actual: number, expected: number, tolerance: number): bo
   return Math.abs(actual - expected) <= Math.abs(tolerance);
 }
 
-/** Same length, and every item === the item in the same place. */
-export function listsEqual(actual: readonly unknown[], expected: readonly unknown[]): boolean {
-  return actual.length === expected.length && actual.every((item, index) => item === expected[index]);
+/**
+ * Same length, and every item shows the same text as the item in the same place. Whether a list holds "3" or 3
+ * depends on how the item got there and on the compiler, and the list looks the same either way.
+ */
+export function listsEqual(cast: ScratchCast, actual: readonly unknown[], expected: readonly unknown[]): boolean {
+  return actual.length === expected.length && actual.every((item, index) => sameText(cast, item, expected[index]));
 }
 
 /** A frame count from a block input: a whole number, at least 0. */

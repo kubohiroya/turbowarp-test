@@ -73,7 +73,7 @@ const project = () => ({
     {
       isStage: false, name: 'Sprite1',
       variables: {ranId: ['ran', 0], countId: ['count', 0], afterId: ['after', 0]},
-      lists: {scenesId: ['scenes', ['a', 'b']], expectedId: ['expected', ['a', 'b']], otherId: ['other', ['a', 1]]},
+      lists: {scenesId: ['scenes', ['a', 'b']], expectedId: ['expected', ['a', 'b']], otherId: ['other', ['a', 1]], typedId: ['typed', ['3', '3']], builtId: ['built', []], upperId: ['upper', ['A', 'b']]},
       broadcasts: {}, comments: {}, currentCostume: 0, costumes: [], sounds: [], volume: 100, layerOrder: 1,
       visible: true, x: 0, y: 0, size: 100, direction: 90, draggable: false, rotationStyle: 'all around',
       blocks: {
@@ -102,6 +102,20 @@ const project = () => ({
           ['listFail', {opcode: 'kubohiroyatest_assert_list_equals', inputs: {ACTUAL: [1, 'listFailA'], EXPECTED: [1, 'listFailB']}}]),
         listFailA: listMenu('listFail', 'scenes'),
         listFailB: listMenu('listFail', 'other'),
+        // A list typed by hand holds text; one that a script fills holds a number for a sum, and either for typed text.
+        ...script(3600,
+          ['listTypesTest', {opcode: 'kubohiroyatest_whentest', inputs: {NAME: text('list types')}}],
+          ['listAddSum', {opcode: 'data_addtolist', fields: {LIST: ['built', 'builtId']}, inputs: {ITEM: [3, 'listSum', [10, '']]}}],
+          ['listAddTyped', {opcode: 'data_addtolist', fields: {LIST: ['built', 'builtId']}, inputs: {ITEM: text('3')}}],
+          ['listTypes', {opcode: 'kubohiroyatest_assert_list_equals', inputs: {ACTUAL: [1, 'listTypesA'], EXPECTED: [1, 'listTypesB']}}]),
+        listSum: child('listAddSum', sum(1, 2) as Block),
+        listTypesA: listMenu('listTypes', 'built'),
+        listTypesB: listMenu('listTypes', 'typed'),
+        ...script(3800,
+          ['listCaseTest', {opcode: 'kubohiroyatest_whentest', inputs: {NAME: text('list case')}}],
+          ['listCase', {opcode: 'kubohiroyatest_assert_list_equals', inputs: {ACTUAL: [1, 'listCaseA'], EXPECTED: [1, 'listCaseB']}}]),
+        listCaseA: listMenu('listCase', 'scenes'),
+        listCaseB: listMenu('listCase', 'upper'),
         // One hat per case, since a failure stops its script. The id names the expected result.
         ...strictCases([
           ['numberLiteral', sum(1, 2), text('3'), true],

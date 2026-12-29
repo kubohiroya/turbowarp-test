@@ -117,7 +117,7 @@ Passes when the two values, read as numbers, differ by at most the tolerance. Us
 
 ### `check list [ACTUAL] equals list [EXPECTED]`
 
-Passes when the two lists have the same length and every item is identical (===) to the item in the same place. A failure stops this script.
+Passes when the two lists have the same length and every item shows exactly the same text as the item in the same place. Upper and lower case differ; the number 3 and the text "3" do not, because a list shows them the same way. A failure stops this script.
 
 | Property | Value |
 |---|---|
@@ -179,7 +179,7 @@ pnpm run lint
 Tests execute the generated bundle, so build before running tests from a clean checkout.
 
 ```bash
-pnpm add --save-exact @kubohiroya/turbowarp-test@0.1.2
+pnpm add --save-exact @kubohiroya/turbowarp-test@0.1.3
 ```
 
 The build produces one self-contained `dist/turbowarp-test.js` and `dist/extension-manifest.json`.
