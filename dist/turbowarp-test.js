@@ -3,6 +3,9 @@
 // Description: Test hats and assertion blocks for regression tests written inside TurboWarp Plus Editor projects.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Version: 0.1.4
+// Package: @kubohiroya/turbowarp-test
+// Repository: https://github.com/kubohiroya/turbowarp-test
 
 (function (Scratch) {
   'use strict';
