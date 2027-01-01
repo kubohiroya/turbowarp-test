@@ -41,7 +41,7 @@ TurboWarp Plus Editor では、「拡張機能を追加」の TurboWarp-Plus の
 
 ## 開発
 
-Node.js 24 以上と pnpm 11.28.8 を使います。`pnpm run check` で、型検査、lint、ビルド、テスト、README の生成結果、リポジトリの規約、パッケージの中身をまとめて確かめます。
+Node.js 24 以上と pnpm 12.31.0 を使います。`pnpm run check` で、型検査、lint、ビルド、テスト、README の生成結果、リポジトリの規約、パッケージの中身をまとめて確かめます。
 
 拡張 ID は `kubohiroyatest` です。opcode と引数 ID は、保存した作品との互換性の約束です。
 
