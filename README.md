@@ -101,7 +101,7 @@ Passes when the condition is true. An empty slot is false. A failure stops this 
 |---|---|
 | Type | Command |
 | Opcode | `assert_true` |
-| `CONDITION` | Boolean, default: `undefined` |
+| `CONDITION` | Boolean |
 
 ### `check [ACTUAL] is within [TOLERANCE] of [EXPECTED]`
 
@@ -123,8 +123,8 @@ Passes when the two lists have the same length and every item shows exactly the 
 |---|---|
 | Type | Command |
 | Opcode | `assert_list_equals` |
-| `ACTUAL` | String, default: `undefined` |
-| `EXPECTED` | String, default: `undefined` |
+| `ACTUAL` | String |
+| `EXPECTED` | String |
 
 ### `check [CONDITION] becomes true within [FRAMES] frames`
 
@@ -134,7 +134,7 @@ Checks the condition once in each frame and passes as soon as it is true. Fails 
 |---|---|
 | Type | Command |
 | Opcode | `assert_eventually` |
-| `CONDITION` | Boolean, default: `undefined` |
+| `CONDITION` | Boolean |
 | `FRAMES` | Number, default: `30` |
 
 ### `advance [FRAMES] frames`
@@ -155,7 +155,7 @@ Waits until the condition is true, checking it once in each frame. Waiting longe
 |---|---|
 | Type | Command |
 | Opcode | `wait_until_bounded` |
-| `CONDITION` | Boolean, default: `undefined` |
+| `CONDITION` | Boolean |
 | `FRAMES` | Number, default: `30` |
 
 <!-- END GENERATED BLOCKS -->
