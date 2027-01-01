@@ -162,7 +162,7 @@ Waits until the condition is true, checking it once in each frame. Waiting longe
 
 ## Development
 
-Requires Node.js >=24 and pnpm 11.28.8.
+Requires Node.js >=24 and pnpm 12.31.0.
 
 ```bash
 npm install --global corepack@latest
